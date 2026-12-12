@@ -19,6 +19,11 @@ function dayLabel(iso, days) {
 
 /* ================================================================ page */
 
+
+
+
+
+
 export default function Dashboard({ name, days, onDays, go, notify }) {
   const s1 = useLoad(() => api.summary(days), [days]);
   const s2 = useLoad(() => api.summary(days * 2), [days]);     // used only to work out the trend arrows
@@ -173,7 +178,7 @@ export default function Dashboard({ name, days, onDays, go, notify }) {
 
 /* ======================================================= small pieces */
 
-function DateRange({ days, onChange }) {
+export function DateRange({ days, onChange }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -203,7 +208,7 @@ function DateRange({ days, onChange }) {
   );
 }
 
-function StatCard({ index, icon: Icon, tone, label, target, format, delta, goodWhen = 'up', loading }) {
+export function StatCard({ index, icon: Icon, tone, label, target, format, delta, goodWhen = 'up', loading }) {
   const v = useCountUp(target ?? 0);
   const good = delta == null ? null : goodWhen === 'up' ? delta >= 0 : delta <= 0;
 
@@ -254,7 +259,7 @@ function smooth(pts, maxY) {
   return d;
 }
 
-function PerformanceChart({ series }) {
+export function PerformanceChart({ series }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState(null);
@@ -440,6 +445,8 @@ function RecentTable({ state }) {
     </div>
   );
 }
+
+
 
 function KnowledgeCard({ docs, uploading, onUpload }) {
   const list = docs.data ?? [];

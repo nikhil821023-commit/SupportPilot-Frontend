@@ -6,11 +6,13 @@ import {
 import { api, auth } from './api.js';
 import { useLoad } from './hooks.js';
 import { initials } from './lib.js';
+import Landing from './Landing.jsx';
+import Analytics from './Analytics.jsx';
 import Login from './Login.jsx';
 import Dashboard from './Dashboard.jsx';
 import Inbox from './Inbox.jsx';
 import SettingsPage from './Settings.jsx';
-
+import KnowledgeBase from './KnowledgeBase.jsx';
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
@@ -27,14 +29,17 @@ const AGENT_PAGES = new Set(['conversations']);
 export default function App() {
   const [authed, setAuthed] = useState(auth.isLoggedIn());
 
+  const [showLogin, setShowLogin] = useState(false);
+
   useEffect(() => {
-    const out = () => setAuthed(false);
+    const out = () => { setAuthed(false); setShowLogin(true); };
     window.addEventListener('sp-logout', out);
     return () => window.removeEventListener('sp-logout', out);
   }, []);
 
+  if (!authed && !showLogin) return <Landing onStart={() => setShowLogin(true)} />;
   if (!authed) return <Login onDone={() => setAuthed(true)} />;
-  return <Shell onLogout={() => { auth.clear(); setAuthed(false); }} />;
+  return <Shell onLogout={() => { auth.clear(); setAuthed(false); setShowLogin(false); }} />;
 }
 
 function Shell({ onLogout }) {
@@ -97,6 +102,10 @@ function Shell({ onLogout }) {
     content = <Inbox me={me.data} onChanged={tickets.reload} notify={notify} />;
   } else if (page === 'settings') {
     content = <SettingsPage me={me.data} notify={notify} />;
+  } else if (page === 'knowledge') {
+    content = <KnowledgeBase notify={notify} />;
+  } else if (page === 'analytics') {
+    content = <Analytics days={days} onDays={setDays} />;
   } else {
     content = <Placeholder item={current} />;
   }
