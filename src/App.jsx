@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, BookOpen, MessageSquare, MessagesSquare, BarChart3, Settings as SettingsIcon,
-  CreditCard, Bell, Menu, LogOut, Bot, Rocket,
+  CreditCard, Bell, Menu, LogOut, Rocket,
 } from 'lucide-react';
 import { api, auth } from './api.js';
 import { useLoad } from './hooks.js';
 import { initials } from './lib.js';
-import Landing from './Landing.jsx';
+import Landing, { Logo } from './Landing.jsx';
+import Assistant from './Assistant.jsx';
+import Subscription from './Subscription.jsx';
 import Analytics from './Analytics.jsx';
 import Login from './Login.jsx';
 import Dashboard from './Dashboard.jsx';
@@ -25,6 +27,7 @@ const NAV = [
 
 // The backend only lets agents use tickets, so that is all they see.
 const AGENT_PAGES = new Set(['conversations']);
+const TABS = ['dashboard', 'conversations', 'analytics', 'settings'];
 
 export default function App() {
   const [authed, setAuthed] = useState(auth.isLoggedIn());
@@ -38,8 +41,7 @@ export default function App() {
   }, []);
 
   if (!authed && !showLogin) return <Landing onStart={() => setShowLogin(true)} />;
-  if (!authed) return <Login onDone={() => setAuthed(true)} />;
-  return <Shell onLogout={() => { auth.clear(); setAuthed(false); setShowLogin(false); }} />;
+if (!authed) return <Login onDone={() => setAuthed(true)} onBack={() => setShowLogin(false)} />;  return <Shell onLogout={() => { auth.clear(); setAuthed(false); setShowLogin(false); }} />;
 }
 
 function Shell({ onLogout }) {
@@ -106,6 +108,10 @@ function Shell({ onLogout }) {
     content = <KnowledgeBase notify={notify} />;
   } else if (page === 'analytics') {
     content = <Analytics days={days} onDays={setDays} />;
+  } else if (page === 'playground') {
+    content = <Assistant />;
+  } else if (page === 'subscription') {
+    content = <Subscription />;
   } else {
     content = <Placeholder item={current} />;
   }
@@ -137,6 +143,14 @@ function Shell({ onLogout }) {
         </main>
       </div>
 
+      <nav className="tabbar" aria-label="Quick navigation">
+        {navItems.filter((n) => TABS.includes(n.id)).map(({ id, label, icon: Icon }) => (
+          <button key={id} className={page === id ? 'active' : ''} onClick={() => go(id)}>
+            <Icon size={20} /><span>{label.split(' ')[0]}</span>
+          </button>
+        ))}
+      </nav>
+
       {toast && <div className="toast" key={toast.id}>{toast.message}</div>}
     </div>
   );
@@ -150,10 +164,10 @@ function Sidebar({ items, page, go, me, usage, showUpgrade, onLogout, onUpgrade 
   return (
     <aside className="sidebar" aria-label="Main navigation">
       <div className="brand">
-        <div className="brand-logo"><Bot size={26} /></div>
+        <div className="brand-logo"><Logo /></div>
         <div>
-          <div className="brand-name">SupportPilot AI</div>
-          <div className="brand-tag">Smart Support. Happier Customers.</div>
+          <div className="brand-name">NexaDesk</div>
+          <div className="brand-tag">Smart answers. Happier customers.</div>
         </div>
       </div>
 
