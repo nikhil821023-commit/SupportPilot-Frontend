@@ -74,7 +74,7 @@ export default function Analytics({ days, onDays }) {
             <h3><BarChart3 size={22} className="ic-blue" /> Queries over time</h3>
             <div className="legend">
               <span><i style={{ background: '#2f6bff' }} /> Total Queries</span>
-              <span><i style={{ background: '#8b5cf6' }} /> AI Answered</span>
+              <span><i style={{ background: '#14b8a6' }} /> AI Answered</span>
             </div>
           </div>
           {ts.loading ? <div className="skeleton sk-chart" />
@@ -94,7 +94,7 @@ export default function Analytics({ days, onDays }) {
                   <div><strong>{Math.round(share)}%</strong><span>by AI</span></div>
                 </div>
                 <ul className="an-split">
-                  <li><i style={{ background: '#8b5cf6' }} /> AI answered <b>{fmtInt(answered)}</b></li>
+                  <li><i style={{ background: '#14b8a6' }} /> AI answered <b>{fmtInt(answered)}</b></li>
                   <li><i style={{ background: '#f5a524' }} /> Not answered by AI <b>{fmtInt(unanswered)}</b></li>
                 </ul>
               </>

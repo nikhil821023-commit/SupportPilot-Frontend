@@ -127,7 +127,7 @@ export default function Dashboard({ name, days, onDays, go, notify }) {
             <h3><BarChart3 size={22} className="ic-blue" /> Performance Overview</h3>
             <div className="legend">
               <span><i style={{ background: '#2f6bff' }} /> Total Queries</span>
-              <span><i style={{ background: '#8b5cf6' }} /> AI Answered</span>
+              <span><i style={{ background: '#14b8a6' }} /> AI Answered</span>
             </div>
           </div>
           {ts.loading ? <div className="skeleton sk-chart" />
@@ -303,8 +303,8 @@ export function PerformanceChart({ series }) {
             <stop offset="100%" stopColor="#2f6bff" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="gAi" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" stopOpacity=".22" />
-            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+            <stop offset="0%" stopColor="#14b8a6" stopOpacity=".22" />
+            <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -321,12 +321,12 @@ export function PerformanceChart({ series }) {
         <path className="area" d={area(totalPts)} fill="url(#gTotal)" />
         <path className="area a2" d={area(aiPts)} fill="url(#gAi)" />
         <path className="line" d={smooth(totalPts, base)} stroke="#2f6bff" pathLength="1" />
-        <path className="line l2" d={smooth(aiPts, base)} stroke="#8b5cf6" pathLength="1" />
+        <path className="line l2" d={smooth(aiPts, base)} stroke="#14b8a6" pathLength="1" />
 
         {showDots && series.map((s, i) => (
           <g key={i} style={{ '--i': i }}>
             <circle className="dot" cx={x(i)} cy={y(s.total)} r="5" fill="#2f6bff" />
-            <circle className="dot" cx={x(i)} cy={y(s.ai)} r="5" fill="#8b5cf6" />
+            <circle className="dot" cx={x(i)} cy={y(s.ai)} r="5" fill="#14b8a6" />
           </g>
         ))}
 
@@ -334,7 +334,7 @@ export function PerformanceChart({ series }) {
           <g className="hover">
             <line className="guide" x1={x(hover)} x2={x(hover)} y1={pad.t} y2={base} />
             <circle cx={x(hover)} cy={y(series[hover].total)} r="6" fill="#fff" stroke="#2f6bff" strokeWidth="3" />
-            <circle cx={x(hover)} cy={y(series[hover].ai)} r="6" fill="#fff" stroke="#8b5cf6" strokeWidth="3" />
+            <circle cx={x(hover)} cy={y(series[hover].ai)} r="6" fill="#fff" stroke="#14b8a6" strokeWidth="3" />
           </g>
         )}
       </svg>
@@ -343,7 +343,7 @@ export function PerformanceChart({ series }) {
         <div className="tip" style={{ left: Math.min(Math.max(x(hover), 84), width - 84) }}>
           <strong>{series[hover].label}</strong>
           <span><i style={{ background: '#2f6bff' }} />Total queries: {series[hover].total.toLocaleString('en-IN')}</span>
-          <span><i style={{ background: '#8b5cf6' }} />AI answered: {series[hover].ai.toLocaleString('en-IN')}</span>
+          <span><i style={{ background: '#14b8a6' }} />AI answered: {series[hover].ai.toLocaleString('en-IN')}</span>
         </div>
       )}
     </div>

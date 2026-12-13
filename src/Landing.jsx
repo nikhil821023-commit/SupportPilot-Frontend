@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Intro from './Intro.jsx';
 import {
   Bot, UserRound, Inbox, FileText, BarChart3, Users, UploadCloud, MessageSquare, Check, ArrowRight,
 } from 'lucide-react';
@@ -12,28 +13,7 @@ export function Logo() {
 }
 
 export function Robot({ className = '' }) {
-  return (
-    <svg className={`nx-robot ${className}`} viewBox="0 0 360 320" role="img" aria-label="Friendly support robot at a laptop">
-      <ellipse cx="180" cy="296" rx="165" ry="18" fill="#7c5cff" opacity=".35" />
-      <g className="nx-float">
-        <rect x="14" y="62" width="70" height="46" rx="14" fill="#c9bcff" />
-        <path d="M28 78h42M28 92h28" stroke="#4a32d4" strokeWidth="6" strokeLinecap="round" />
-        <rect x="288" y="28" width="58" height="38" rx="12" fill="#e58bff" />
-        <circle cx="304" cy="47" r="4" fill="#fff" /><circle cx="317" cy="47" r="4" fill="#fff" /><circle cx="330" cy="47" r="4" fill="#fff" />
-      </g>
-      <path d="M120 180q60-30 120 0l14 90H106Z" fill="#eef0ff" />
-      <path d="M128 76q52-30 104 0" stroke="#7c5cff" strokeWidth="12" fill="none" />
-      <rect x="112" y="68" width="136" height="104" rx="48" fill="#fff" />
-      <rect x="128" y="88" width="104" height="66" rx="30" fill="#14104a" />
-      <path d="M150 118q10-14 20 0M192 118q10-14 20 0M168 134q12 10 24 0" stroke="#5ee7ff" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <rect x="100" y="100" width="20" height="44" rx="10" fill="#7c5cff" />
-      <rect x="240" y="100" width="20" height="44" rx="10" fill="#7c5cff" />
-      <path d="M180 68V46" stroke="#fff" strokeWidth="6" /><circle cx="180" cy="40" r="9" fill="#5ee7ff" />
-      <path d="M92 206h150l18 76H110Z" fill="#2a2370" />
-      <circle cx="176" cy="244" r="16" fill="#8b6cff" />
-      <rect x="76" y="280" width="210" height="12" rx="6" fill="#4a3fb0" />
-    </svg>
-  );
+  return <img className={`nx-robot ${className}`} src="/robot.png" alt="Friendly support robot at a laptop" width="834" height="846" />;
 }
 
 const DEMO = [
@@ -62,12 +42,38 @@ function Head({ icon: Icon, title, text }) {
   );
 }
 
+// The opening plays once per browser tab, and never for people who turn off motion.
+function shouldPlay() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  try { return !sessionStorage.getItem('nx-intro'); } catch { return true; }
+}
+
 export default function Landing({ onStart }) {
+  const [intro, setIntro] = useState(shouldPlay);
+  const root = useRef(null);
+
+  const endIntro = useCallback(() => {
+    try { sessionStorage.setItem('nx-intro', '1'); } catch { /* storage blocked */ }
+    setIntro(false);
+  }, []);
+
+  // reveal each section as it scrolls into view
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined;
+    const sections = root.current.querySelectorAll('section');
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('fx-in'); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    sections.forEach((el) => { el.classList.add('fx'); io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+
   const [pick, setPick] = useState(0);
   const cur = DEMO[pick];
 
   return (
-    <div className="nx">
+    <div className={`nx ${intro ? 'nx-wait' : 'nx-go'}`} ref={root}>
+      {intro && <Intro onDone={endIntro} />}
       <div className="nx-hero">
         <nav className="nx-wrap nx-nav" aria-label="Main">
           <a href="#features">Features</a>
@@ -201,7 +207,10 @@ export default function Landing({ onStart }) {
         </div>
       </section>
 
-      <footer className="nx-wrap nx-foot">© 2026 NexaDesk</footer>
+      <footer className="nx-wrap nx-foot">
+        <span>© 2026 NexaDesk</span>
+        <button type="button" className="nx-replay" onClick={() => { window.scrollTo(0, 0); setIntro(true); }}>Replay intro</button>
+      </footer>
     </div>
   );
 }
